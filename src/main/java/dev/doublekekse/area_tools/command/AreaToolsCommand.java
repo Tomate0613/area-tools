@@ -11,7 +11,7 @@ import dev.doublekekse.area_lib.Area;
 import dev.doublekekse.area_lib.command.argument.AreaArgument;
 import dev.doublekekse.area_tools.component.area.EnvironmentAttributesComponent;
 import dev.doublekekse.area_tools.component.area.EventsComponent;
-import dev.doublekekse.area_tools.component.area.RespawnPointComponent;
+import dev.doublekekse.area_tools.component.area.RespawnOptionsComponent;
 import dev.doublekekse.area_tools.registry.AreaComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
@@ -47,32 +47,32 @@ public class AreaToolsCommand {
 
         dispatcher.register(
             base.then(
-                literal("spawnpoint").then(argument("area", IdentifierArgument.id()).suggests(AreaArgument::listSuggestions).then(argument("position", Vec3Argument.vec3()).executes(ctx -> {
-                    var position = Vec3Argument.getVec3(ctx, "position");
+                literal("spawnpoint").then(argument("area", IdentifierArgument.id()).suggests(AreaArgument::listSuggestions).then(literal("create").then(argument("position", Vec3Argument.vec3()).executes(ctx -> {
+                        var position = Vec3Argument.getVec3(ctx, "position");
 
-                    return spawnpoint(ctx, new RespawnPointComponent(position, 0, false));
-                }).then(argument("yaw", FloatArgumentType.floatArg()).executes(ctx -> {
-                    var position = Vec3Argument.getVec3(ctx, "position");
-                    var yaw = FloatArgumentType.getFloat(ctx, "yaw");
+                        return spawnpoint(ctx, new RespawnOptionsComponent(position, 0));
+                    }).then(argument("yaw", FloatArgumentType.floatArg()).executes(ctx -> {
+                        var position = Vec3Argument.getVec3(ctx, "position");
+                        var yaw = FloatArgumentType.getFloat(ctx, "yaw");
 
-                    return spawnpoint(ctx, new RespawnPointComponent(position, yaw, false));
-                }).then(argument("skip_death_screen", BoolArgumentType.bool()).executes(ctx -> {
-                    var position = Vec3Argument.getVec3(ctx, "position");
-                    var yaw = FloatArgumentType.getFloat(ctx, "yaw");
-                    var skipDeathScreen = BoolArgumentType.getBool(ctx, "skip_death_screen");
+                        return spawnpoint(ctx, new RespawnOptionsComponent(position, yaw));
+                    })))).then(literal("skip_death_screen").then(argument("skip_death_screen", BoolArgumentType.bool()).executes(ctx -> {
+                        return spawnpoint(ctx, o -> o.withSkipDeathScreen(BoolArgumentType.getBool(ctx, "skip_death_screen")));
+                    }))).then(literal("inventory_behaviour").then(argument("inventory_behaviour", StringArgumentType.string()).suggests(RespawnOptionsComponent.InventoryBehavior::listSuggestions).executes(ctx -> {
+                        return spawnpoint(ctx, o -> o.withInventoryBehaviour(RespawnOptionsComponent.InventoryBehavior.get(StringArgumentType.getString(ctx, "inventory_behaviour"))));
+                    }))).then(literal("yaw").then(argument("yaw", FloatArgumentType.floatArg()).executes(ctx -> {
+                        return spawnpoint(ctx, o -> o.withYaw(FloatArgumentType.getFloat(ctx, "yaw")));
+                    }))).then(literal("clear").executes(ctx -> {
+                        var server = ctx.getSource().getServer();
+                        var area = AreaArgument.getArea(ctx, "area");
 
-                    return spawnpoint(ctx, new RespawnPointComponent(position, yaw, skipDeathScreen));
-                })))).then(literal("clear").executes(ctx -> {
-                    var server = ctx.getSource().getServer();
-                    var area = AreaArgument.getArea(ctx, "area");
+                        area.remove(server, AreaComponents.RESPAWN_OPTIONS);
 
-                    area.remove(server, AreaComponents.RESPAWN_POINT);
+                        ctx.getSource().sendSuccess(() -> Component.translatable("commands.area_tools.area_tools.spawnpoint.clear"), false);
 
-                    ctx.getSource().sendSuccess(() -> Component.translatable("commands.area_tools.area_tools.spawnpoint.clear"), false);
-
-                    return 1;
-                })))
-            ).then(literal("environment_attribute").then(argument("area", IdentifierArgument.id()).suggests(AreaArgument::listSuggestions)
+                        return 1;
+                    }))
+                )).then(literal("environment_attribute").then(argument("area", IdentifierArgument.id()).suggests(AreaArgument::listSuggestions)
                 .then(literal("set").then(argument("environment_attribute", ResourceArgument.resource(commandBuildContext, Registries.ENVIRONMENT_ATTRIBUTE)).then(argument("value", NbtTagArgument.nbtTag()).executes(ctx -> {
                     var area = AreaArgument.getArea(ctx, "area");
                     var environmentAttribute = ResourceArgument.getResource(ctx, "environment_attribute", Registries.ENVIRONMENT_ATTRIBUTE);
@@ -169,11 +169,27 @@ public class AreaToolsCommand {
         }
     }
 
-    private static int spawnpoint(CommandContext<CommandSourceStack> ctx, RespawnPointComponent component) throws CommandSyntaxException {
+    private static int spawnpoint(CommandContext<CommandSourceStack> ctx, RespawnOptionsComponent component) throws CommandSyntaxException {
         var server = ctx.getSource().getServer();
         var area = AreaArgument.getArea(ctx, "area");
 
-        area.put(server, AreaComponents.RESPAWN_POINT, component);
+        area.put(server, AreaComponents.RESPAWN_OPTIONS, component);
+
+        ctx.getSource().sendSuccess(() -> Component.translatable("commands.area_tools.area_tools.spawnpoint"), false);
+
+        return 1;
+    }
+
+    private static int spawnpoint(CommandContext<CommandSourceStack> ctx, Function<RespawnOptionsComponent, RespawnOptionsComponent> modification) throws CommandSyntaxException {
+        var server = ctx.getSource().getServer();
+        var area = AreaArgument.getArea(ctx, "area");
+        var component = area.get(AreaComponents.RESPAWN_OPTIONS);
+
+        if (component == null) {
+            ctx.getSource().sendFailure(Component.translatable("commands.area_tools.area_tools.spawnpoint.error"));
+        }
+
+        area.put(server, AreaComponents.RESPAWN_OPTIONS, modification.apply(component));
 
         ctx.getSource().sendSuccess(() -> Component.translatable("commands.area_tools.area_tools.spawnpoint"), false);
 

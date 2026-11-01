@@ -5,7 +5,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.doublekekse.area_lib.AreaLib;
 import dev.doublekekse.area_lib.ExperimentalAreaUtils;
 import dev.doublekekse.area_tools.AreaTools;
-import dev.doublekekse.area_tools.component.area.RespawnPointComponent;
 import dev.doublekekse.area_tools.registry.AreaComponents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,12 +33,12 @@ public class PlayerListMixin {
             }
         }
 
-        var smallestRespawn = ExperimentalAreaUtils.componentFor(AreaComponents.RESPAWN_POINT, trackedAreas);
+        var respawnOptions = ExperimentalAreaUtils.componentFor(AreaComponents.RESPAWN_OPTIONS, trackedAreas);
 
-        if (smallestRespawn == null) {
+        if (respawnOptions == null) {
             return original.call(player, consumeSpawnBlock, postTeleportTransition);
         }
 
-        return new TeleportTransition(player.level(), smallestRespawn.respawnPoint, Vec3.ZERO, smallestRespawn.respawnYaw, 0.0F, postTeleportTransition);
+        return new TeleportTransition(player.level(), respawnOptions.respawnPoint(), Vec3.ZERO, respawnOptions.respawnYaw(), 0.0F, postTeleportTransition);
     }
 }

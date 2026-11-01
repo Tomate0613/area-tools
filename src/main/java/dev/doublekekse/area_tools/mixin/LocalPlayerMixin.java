@@ -77,8 +77,18 @@ public class LocalPlayerMixin extends AbstractClientPlayer implements LocalPlaye
     void shouldShowDeathScreen(CallbackInfoReturnable<Boolean> cir) {
         var data = AreaClientData.getClientLevelData();
         var areas = data.getEntityTrackedAreas(this);
-        var area = areas.stream().filter(a -> a.has(AreaComponents.RESPAWN_POINT)).min(AreaTools.smallestArea());
+        var area = areas.stream().filter(a -> a.has(AreaComponents.RESPAWN_OPTIONS)).min(AreaTools.smallestArea());
 
-        area.ifPresent(value -> cir.setReturnValue(!value.get(AreaComponents.RESPAWN_POINT).skipDeathScreen));
+        if (area.isEmpty()) {
+            return;
+        }
+
+        var skipDeathScreen = area.get().get(AreaComponents.RESPAWN_OPTIONS).skipDeathScreen();
+
+        if (skipDeathScreen.isEmpty()) {
+            return;
+        }
+
+        cir.setReturnValue(!skipDeathScreen.get());
     }
 }

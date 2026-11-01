@@ -44,13 +44,13 @@ public class AreaToolsClient implements ClientModInitializer {
 
     private static void renderSpawnpointSetter(Level level) {
         for (var area : AreaLib.getSavedData(level).getAreas()) {
-            var component = area.get(AreaComponents.RESPAWN_POINT);
+            var component = area.get(AreaComponents.RESPAWN_OPTIONS);
 
             if (component == null) {
                 continue;
             }
 
-            var pos = component.respawnPoint.add(0, 0.5, 0);
+            var pos = component.respawnPoint().add(0, 0.5, 0);
             var size = new Vec3(0.2, 0.2, 0.2);
             Gizmos.cuboid(new AABB(pos.subtract(size), pos.add(size)), new GizmoStyle(0xff22ff22, 2.5f, 0x8822ff22)).setAlwaysOnTop();
             //Gizmos.billboardText("Spawnpoint " + area.toString(), pos.add(0, 0.5, 0), TextGizmo.Style.whiteAndCentered()).setAlwaysOnTop();

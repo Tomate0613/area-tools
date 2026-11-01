@@ -8,6 +8,7 @@
   "item.area_tools.area_component.dissolve.creative": "Dissolves outside of %s",
 
   "commands.area_tools.area_tools.spawnpoint": "Updated area spawnpoint",
+  "commands.area_tools.area_tools.spawnpoint.error": "No area spawnpoint set for area",
   "commands.area_tools.area_tools.spawnpoint.clear": "Cleared area spawnpoint",
 
   "commands.area_tools.area_tools.on_enter.add": "Added %s to on_enter",
