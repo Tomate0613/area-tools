@@ -5,8 +5,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.doublekekse.area_lib.AreaLib;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public record LootItemEntityAreaCondition(
     Identifier areaId,
@@ -27,5 +29,16 @@ public record LootItemEntityAreaCondition(
     @Override
     public @NonNull MapCodec<? extends LootItemCondition> codec() {
         return CODEC;
+    }
+
+    @Override
+    public @Nullable Boolean constantValue(ConstantConditionEvaluationContext context) {
+        // TODO
+        // return !context.contextKeySet().allowed().contains(entityTarget.contextParam()) ? true : null;
+        return null;
+    }
+
+    @Override
+    public void validate(ValidationContext context) {
     }
 }
